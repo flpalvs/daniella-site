@@ -102,6 +102,7 @@
   let lastY = 0;
   const onScroll = (y) => {
     if (!body.classList.contains("menu-open")) header.classList.toggle("is-hidden", y > lastY && y > 240);
+    header.classList.toggle("is-scrolled", y > 24);
     lastY = y;
   };
   if (lenis) lenis.on("scroll", ({ scroll }) => onScroll(scroll));
@@ -112,7 +113,6 @@
   const heroImg = $(".hero__media img");
   gsap.set(heroLines, { yPercent: 112 });
   gsap.set(heroImg, { scale: 1.28 });
-  gsap.set(".hero__foot > *", { opacity: 0, y: 24 });
 
   /* ---------- Loader ---------- */
   const word = $(".loader__word");
@@ -158,24 +158,46 @@
       .to(".loader__meta", { opacity: 0, duration: 0.5 }, 0.2)
       .to(loader, { clipPath: "inset(0% 0% 100% 0%)", duration: 1.2, ease: "expo.inOut" }, 0.75)
       .to(heroImg, { scale: 1, duration: 2.6, ease: "expo.out" }, 0.95)
-      .to(heroLines, { yPercent: 0, duration: 1.5, ease: "expo.out", stagger: 0.1 }, 1.3)
-      .to(".hero__foot > *", { opacity: 1, y: 0, duration: 1.1, ease: "expo.out", stagger: 0.1 }, 1.65);
+      .to(heroLines, { yPercent: 0, duration: 1.5, ease: "expo.out", stagger: 0.1 }, 1.3);
     if (seen) out.timeScale(1.5);
   });
 
-  /* ---------- Anchor links ---------- */
+  /* ---------- Anchor links: cut straight to the section, no visible scroll ---------- */
+  const veil = document.createElement("div");
+  veil.className = "jump-veil";
+  veil.setAttribute("aria-hidden", "true");
+  body.appendChild(veil);
+  const jumpTo = (target) => {
+    if (lenis) lenis.scrollTo(target, { immediate: true, force: true });
+    else if (typeof target === "number") window.scrollTo(0, target);
+    else $(target)?.scrollIntoView();
+    ScrollTrigger.update();
+  };
   $$('a[href^="#"]').forEach((a) =>
     a.addEventListener("click", (e) => {
       const id = a.getAttribute("href");
       if (id.length < 2 && id !== "#") return;
       e.preventDefault();
-      const go = () => {
-        scrollTo(id === "#" || id === "#top" ? 0 : id);
+      const dest = id === "#" || id === "#top" ? 0 : id;
+      const focusTarget = () => {
         const target = id.length > 1 && $(id);
         if (target) { target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true }); }
       };
-      if (body.classList.contains("menu-open")) closeMenu().then(go);
-      else go();
+      if (body.classList.contains("menu-open")) {
+        // the open menu already covers the page: jump underneath it, then let it close onto the section
+        jumpTo(dest);
+        closeMenu().then(focusTarget);
+        return;
+      }
+      gsap.killTweensOf(veil);
+      gsap.to(veil, {
+        opacity: 1, duration: 0.2, ease: "power2.in",
+        onComplete: () => {
+          jumpTo(dest);
+          focusTarget();
+          gsap.to(veil, { opacity: 0, duration: 0.45, delay: 0.06, ease: "power2.out" });
+        },
+      });
     })
   );
   $(".totop")?.addEventListener("click", () => scrollTo(0, { duration: 2.2 }));
@@ -234,7 +256,8 @@
       el.addEventListener("mouseenter", () => { label.textContent = el.dataset.cursor; cursor.classList.add("is-label"); });
       el.addEventListener("mouseleave", () => cursor.classList.remove("is-label"));
     });
-    $$("a:not([data-cursor]), button:not([data-cursor]), summary").forEach((el) => {
+    // buttons carry their own hover (fill + arrow); the cursor stays out of it
+    $$("a:not([data-cursor]):not(.btn):not(.book-pill), button:not([data-cursor]), summary").forEach((el) => {
       el.addEventListener("mouseenter", () => cursor.classList.add("is-link"));
       el.addEventListener("mouseleave", () => cursor.classList.remove("is-link"));
     });
@@ -252,41 +275,6 @@
         gsap.to(el, { x: 0, y: 0, duration: 1.1, ease: "elastic.out(1, 0.4)" });
       });
     });
-
-    /* Areas: floating image follower */
-    const follower = $(".follower");
-    const inner = $(".follower__inner");
-    const areas = $$(".area");
-    const imgs = areas.map((a) => {
-      const img = new Image();
-      img.src = a.dataset.img;
-      img.alt = "";
-      img.style.opacity = 0;
-      inner.appendChild(img);
-      return img;
-    });
-    const fx = gsap.quickTo(follower, "x", { duration: 0.8, ease: "power3" });
-    const fy = gsap.quickTo(follower, "y", { duration: 0.8, ease: "power3" });
-    const fr = gsap.quickTo(follower, "rotation", { duration: 0.8, ease: "power3" });
-    let px = 0;
-    const list = $(".areas__list");
-    list.addEventListener("mousemove", (e) => {
-      const w = follower.offsetWidth, h = follower.offsetHeight;
-      fx(e.clientX - w / 2);
-      fy(e.clientY - h / 2);
-      fr(gsap.utils.clamp(-8, 8, (e.clientX - px) * 0.6));
-      px = e.clientX;
-    });
-    areas.forEach((a, i) =>
-      a.addEventListener("mouseenter", () => {
-        imgs.forEach((im, j) => {
-          im.style.opacity = i === j ? 1 : 0;
-          im.style.transform = i === j ? "scale(1)" : "scale(1.15)";
-        });
-        follower.classList.add("is-active");
-      })
-    );
-    list.addEventListener("mouseleave", () => { follower.classList.remove("is-active"); fr(0); });
   }
 
   /* ---------- Hero: parallax out + header colour ---------- */
@@ -295,7 +283,7 @@
   gsap.to(".hero__title", { yPercent: -18, ease: "none", scrollTrigger: heroOut });
   // header turns light while a dark section sits under it (a class flip, not a per-frame blend)
   const darkZones = new Set();
-  $$(".hero, .method, .cta, .footer").forEach((zone) => {
+  $$(".hero, .method, .footer").forEach((zone) => {
     ScrollTrigger.create({
       trigger: zone, start: "top top+=40", end: "bottom top+=40",
       onToggle: (self) => {
@@ -364,7 +352,7 @@
   gsap.set("[data-fade]", { opacity: 0 });
 
   /* ---------- Image reveals + parallax ---------- */
-  $$(".mode__img, .faq__img").forEach((fig) => {
+  $$(".mode__img, .faq__img, .cta__img").forEach((fig) => {
     gsap.fromTo(fig, { clipPath: "inset(100% 0% 0% 0%)" }, {
       clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "expo.inOut",
       scrollTrigger: { trigger: fig, start: "top 85%", once: true },
@@ -525,27 +513,39 @@
 
   /* ---------- Method: stacking cards ---------- */
   const steps = $$(".step");
-  steps.forEach((step, i) => {
-    const next = steps[i + 1];
-    if (!next) return;
-    // dim with an overlay's opacity (cheap) instead of animating filter (repaints the whole card)
-    const shade = document.createElement("span");
-    shade.className = "step__shade";
-    shade.setAttribute("aria-hidden", "true");
-    step.appendChild(shade);
-    gsap.to(shade, {
-      opacity: 0.2, ease: "none",
-      scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: true },
+  const methodMM = gsap.matchMedia();
+  // Phones: sticky cards that shrink and dim as the next one slides over them
+  methodMM.add("(max-width: 900px)", () => {
+    steps.forEach((step, i) => {
+      const next = steps[i + 1];
+      if (!next) return;
+      // dim with an overlay's opacity (cheap) instead of animating filter (repaints the whole card)
+      const shade = document.createElement("span");
+      shade.className = "step__shade";
+      shade.setAttribute("aria-hidden", "true");
+      step.appendChild(shade);
+      gsap.to(shade, {
+        opacity: 0.2, ease: "none",
+        scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: true },
+      });
+      gsap.fromTo(step, { scale: 1 }, {
+        scale: 0.92, ease: "none",
+        scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: true },
+      });
     });
-    gsap.fromTo(step, { scale: 1 }, {
-      scale: 0.92, ease: "none",
-      scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: true },
+    steps.forEach((step) => {
+      gsap.from($(".step__img img", step), {
+        scale: 1.3, ease: "none",
+        scrollTrigger: { trigger: step, start: "top bottom", end: "top 20%", scrub: true },
+      });
     });
+    return () => $$(".step__shade").forEach((s) => s.remove());
   });
-  steps.forEach((step) => {
-    gsap.from($(".step__img img", step), {
-      scale: 1.3, ease: "none",
-      scrollTrigger: { trigger: step, start: "top bottom", end: "top 20%", scrub: true },
+  // Desktop: the four steps sit in one row and simply rise in, in order
+  methodMM.add("(min-width: 901px)", () => {
+    gsap.from(steps, {
+      opacity: 0, y: 48, duration: 1.2, ease: "expo.out", stagger: 0.1,
+      scrollTrigger: { trigger: ".method__stack", start: "top 85%", once: true },
     });
   });
 
@@ -564,17 +564,8 @@
       e.preventDefault();
       if (qa.open) collapse(qa);
       else {
-        // An open answer above this one is about to close; keep the clicked
-        // question still on screen instead of letting it slide up by itself.
-        const top0 = summary.getBoundingClientRect().top;
-        const hold = () => {
-          const d = summary.getBoundingClientRect().top - top0;
-          if (Math.abs(d) < 0.5) return;
-          const y = (lenis ? lenis.scroll : scrollY) + d;
-          if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
-          else window.scrollTo(0, y);
-        };
-        qas.forEach((o) => o !== qa && o.open && collapse(o, hold));
+        // Answers open independently: closing others above would shift the page under the
+        // reader (or force a scroll correction that drags the left column along).
         qa.open = true;
         gsap.fromTo(panel, { height: 0, opacity: 0 }, {
           height: "auto", opacity: 1, duration: 0.9, ease: "expo.out",
@@ -583,10 +574,9 @@
       }
     });
   });
-  function collapse(qa, onUpdate) {
+  function collapse(qa) {
     gsap.to($(".qa__a", qa), {
       height: 0, opacity: 0, duration: 0.6, ease: "expo.inOut",
-      onUpdate,
       onComplete: () => { qa.open = false; gsap.set($(".qa__a", qa), { clearProps: "height,opacity" }); refreshBelowFaq(); },
     });
   }
@@ -602,7 +592,8 @@
 
   /* ---------- CTA + footer ---------- */
   // The floating pill steps aside whenever another booking CTA is already on screen
-  const ctaZones = $$(".hero, .price__foot, .cta, .footer");
+  // (the hero no longer has its own button, so the pill is the way to book from the top)
+  const ctaZones = $$(".price__foot, .cta, .footer");
   const visibleZones = new Set();
   const io = new IntersectionObserver((entries) => {
     entries.forEach((en) => (en.isIntersecting ? visibleZones.add(en.target) : visibleZones.delete(en.target)));
@@ -619,19 +610,6 @@
         if (a.getAttribute("href") === `#${sec.id}`) a.classList.toggle("is-active", self.isActive);
       }),
     });
-  });
-
-  const fWord = $(".footer__word");
-  const fitFooter = () => {
-    fWord.style.fontSize = "100px";
-    const ratio = fWord.parentElement.clientWidth / fWord.scrollWidth;
-    fWord.style.fontSize = `${Math.floor(100 * ratio * 0.995)}px`;
-  };
-  fontsReady.then(fitFooter);
-  addEventListener("resize", fitFooter);
-  gsap.from(fWord, {
-    yPercent: 70, ease: "none",
-    scrollTrigger: { trigger: ".footer", start: "top bottom", end: "bottom bottom", scrub: true },
   });
 
   addEventListener("load", () => ScrollTrigger.refresh());
