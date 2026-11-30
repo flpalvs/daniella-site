@@ -121,20 +121,12 @@ em { font-style: italic; }
 /* ---------- Grain ---------- */
 .grain {
   position: fixed;
-  inset: -50%;
+  inset: 0;
   z-index: 90;
   pointer-events: none;
   opacity: 0.07;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  animation: grain 8s steps(10) infinite;
-}
-@keyframes grain {
-  0%, 100% { transform: translate(0, 0); }
-  10% { transform: translate(-5%, -10%); }
-  30% { transform: translate(3%, -15%); }
-  50% { transform: translate(12%, 9%); }
-  70% { transform: translate(9%, 4%); }
-  90% { transform: translate(-1%, 7%); }
+  /* static on purpose: an animated full-screen layer above everything costs every scroll frame */
 }
 
 /* ---------- Loader ---------- */
@@ -242,9 +234,9 @@ em { font-style: italic; }
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   padding: clamp(18px, 2vw, 30px) var(--pad);
-  color: #fff;
-  mix-blend-mode: difference;
-  transition: transform 0.8s var(--ease);
+  color: var(--ink);
+  /* no mix-blend-mode: blending a fixed bar re-composites the page on every scroll frame */
+  transition: transform 0.8s var(--ease), color 0.4s var(--ease);
 }
 .header.is-hidden { transform: translateY(-110%); }
 .brand { display: inline-flex; align-items: baseline; gap: 0; justify-self: start; }
@@ -411,8 +403,8 @@ em { font-style: italic; }
 .btn--light:hover { color: var(--ink); }
 .btn--light .btn__icon { background: var(--paper); color: var(--ink); }
 
-/* header sits in plain white over the photograph, blends elsewhere */
-.header.is-on-hero { mix-blend-mode: normal; color: var(--paper); }
+/* header turns light over dark sections (class toggled in main.js) */
+.header.is-on-dark, .menu-open .header { color: var(--paper); }
 
 /* ---------- About ---------- */
 .parallax { position: absolute; inset: -12% 0; }
@@ -595,6 +587,7 @@ em { font-style: italic; }
   transform-origin: center top;
   box-shadow: 0 -30px 60px -30px rgba(0,0,0,0.35);
 }
+.step__shade { position: absolute; inset: 0; z-index: 3; background: #111315; opacity: 0; pointer-events: none; border-radius: inherit; }
 .step:nth-child(2) { top: calc(clamp(80px, 11vh, 120px) + 18px); background: #efeeea; }
 .step:nth-child(3) { top: calc(clamp(80px, 11vh, 120px) + 36px); background: #e9e8e3; }
 .step:nth-child(4) { top: calc(clamp(80px, 11vh, 120px) + 54px); background: #e4e3de; }
@@ -626,7 +619,9 @@ em { font-style: italic; }
   width: 100%; height: calc(100% + 60px);
   border: 0;
   filter: grayscale(1) contrast(0.92) brightness(1.04) sepia(0.12);
+  pointer-events: none; /* wheel/touch go to the page, not the map */
 }
+.mode__map-link { position: absolute; inset: 0; z-index: 1; }
 .mode__body { padding-top: 28px; display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px var(--gap); align-items: start; }
 .mode__t { font-family: var(--serif); font-weight: 400; font-size: var(--fs-h3); line-height: 0.9; letter-spacing: -0.025em; grid-row: span 2; }
 .mode__body p { color: var(--graphite); max-width: 36ch; }
@@ -907,7 +902,6 @@ em { font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
-  .grain { animation: none; }
   .hgallery { height: auto; }
   .hgallery__sticky { position: relative; height: auto; overflow-x: auto; padding: 80px 0; }
   .hgallery__progress { display: none; }

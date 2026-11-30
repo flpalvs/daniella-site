@@ -364,7 +364,9 @@
         </article>
         <article class="mode">
           <figure class="mode__img mode__img--map">
-            <iframe title="Localização do consultório — Edifício Porto Real, Sudoeste, Brasília" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Edif%C3%ADcio%20Porto%20Real%2C%20QMSW%204%2C%20Sudoeste%2C%20Bras%C3%ADlia&z=16&output=embed"></iframe>
+            <iframe title="Localização do consultório — Edifício Porto Real, Sudoeste, Brasília" loading="lazy" tabindex="-1" aria-hidden="true" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Edif%C3%ADcio%20Porto%20Real%2C%20QMSW%204%2C%20Sudoeste%2C%20Bras%C3%ADlia&z=16&output=embed"></iframe>
+            <!-- the map is a picture here: an iframe would swallow the wheel and break smooth scrolling -->
+            <a class="mode__map-link js-maps" href="https://www.google.com/maps/search/?api=1&amp;query=Edif%C3%ADcio%20Porto%20Real%2C%20QMSW%204%2C%20Sudoeste%2C%20Bras%C3%ADlia%20-%20DF" target="_blank" rel="noopener" data-cursor="Abrir mapa" aria-label="Abrir a localização do consultório no Google Maps"></a>
           </figure>
           <div class="mode__body">
             <h3 class="mode__t">Presencial</h3>

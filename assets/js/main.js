@@ -77,12 +77,14 @@
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   window.scrollTo(0, 0);
   gsap.registerPlugin(ScrollTrigger, ...(window.SplitText ? [SplitText] : []));
+  // phones: the address bar showing/hiding must not re-measure (and jump) the page
+  ScrollTrigger.config({ ignoreMobileResize: true });
   body.classList.add("is-loading");
 
   /* ---------- Lenis smooth scroll ---------- */
   let lenis = null;
   if (window.Lenis) {
-    lenis = new Lenis({ lerp: 0.085, wheelMultiplier: 1, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1, smoothWheel: true });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -291,11 +293,19 @@
   const heroOut = { trigger: ".hero", start: "top top", end: "bottom top", scrub: true };
   gsap.to(".hero__media", { yPercent: 22, ease: "none", scrollTrigger: heroOut });
   gsap.to(".hero__title", { yPercent: -18, ease: "none", scrollTrigger: heroOut });
-  header.classList.add("is-on-hero");
-  ScrollTrigger.create({
-    trigger: ".hero", start: "top bottom", end: "bottom top+=80",
-    onToggle: (self) => header.classList.toggle("is-on-hero", self.isActive),
+  // header turns light while a dark section sits under it (a class flip, not a per-frame blend)
+  const darkZones = new Set();
+  $$(".hero, .method, .cta, .footer").forEach((zone) => {
+    ScrollTrigger.create({
+      trigger: zone, start: "top top+=40", end: "bottom top+=40",
+      onToggle: (self) => {
+        if (self.isActive) darkZones.add(zone);
+        else darkZones.delete(zone);
+        header.classList.toggle("is-on-dark", darkZones.size > 0);
+      },
+    });
   });
+  header.classList.add("is-on-dark");
 
   /* ---------- Horizontal gallery ---------- */
   const hSection = $(".hgallery");
@@ -305,7 +315,7 @@
   hSection.style.height = `${dist() + innerHeight}px`;
   const hTween = gsap.to(track, {
     x: () => -dist(), ease: "none",
-    scrollTrigger: { trigger: hSection, start: "top top", end: "bottom bottom", scrub: 0.8, invalidateOnRefresh: true },
+    scrollTrigger: { trigger: hSection, start: "top top", end: "bottom bottom", scrub: 0.3, invalidateOnRefresh: true },
   });
   gsap.to(".hgallery__progress i", {
     scaleX: 1, ease: "none",
@@ -451,7 +461,7 @@
         start: "top top",
         end: () => "+=" + innerHeight * (desk ? 5 : 4.4),
         pin: true,
-        scrub: 0.8,
+        scrub: 0.3, // Lenis already smooths the wheel; more here only adds lag
         refreshPriority: 1, // created after later sections' triggers; must measure first
         invalidateOnRefresh: true,
       },
@@ -518,8 +528,17 @@
   steps.forEach((step, i) => {
     const next = steps[i + 1];
     if (!next) return;
-    gsap.fromTo(step, { scale: 1, filter: "brightness(1)" }, {
-      scale: 0.92, filter: "brightness(0.8)", ease: "none",
+    // dim with an overlay's opacity (cheap) instead of animating filter (repaints the whole card)
+    const shade = document.createElement("span");
+    shade.className = "step__shade";
+    shade.setAttribute("aria-hidden", "true");
+    step.appendChild(shade);
+    gsap.to(shade, {
+      opacity: 0.2, ease: "none",
+      scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: true },
+    });
+    gsap.fromTo(step, { scale: 1 }, {
+      scale: 0.92, ease: "none",
       scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: true },
     });
   });
@@ -545,19 +564,39 @@
       e.preventDefault();
       if (qa.open) collapse(qa);
       else {
-        qas.forEach((o) => o !== qa && o.open && collapse(o));
+        // An open answer above this one is about to close; keep the clicked
+        // question still on screen instead of letting it slide up by itself.
+        const top0 = summary.getBoundingClientRect().top;
+        const hold = () => {
+          const d = summary.getBoundingClientRect().top - top0;
+          if (Math.abs(d) < 0.5) return;
+          const y = (lenis ? lenis.scroll : scrollY) + d;
+          if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+          else window.scrollTo(0, y);
+        };
+        qas.forEach((o) => o !== qa && o.open && collapse(o, hold));
         qa.open = true;
         gsap.fromTo(panel, { height: 0, opacity: 0 }, {
           height: "auto", opacity: 1, duration: 0.9, ease: "expo.out",
-          onComplete: () => ScrollTrigger.refresh(),
+          onComplete: refreshBelowFaq,
         });
       }
     });
   });
-  function collapse(qa) {
+  function collapse(qa, onUpdate) {
     gsap.to($(".qa__a", qa), {
       height: 0, opacity: 0, duration: 0.6, ease: "expo.inOut",
-      onComplete: () => { qa.open = false; gsap.set($(".qa__a", qa), { clearProps: "height,opacity" }); ScrollTrigger.refresh(); },
+      onUpdate,
+      onComplete: () => { qa.open = false; gsap.set($(".qa__a", qa), { clearProps: "height,opacity" }); refreshBelowFaq(); },
+    });
+  }
+  // Only the triggers after the FAQ move when it grows or shrinks. A global
+  // ScrollTrigger.refresh() would also unpin/re-pin the sections above and make the page jump.
+  const faqEl = $(".faq");
+  function refreshBelowFaq() {
+    ScrollTrigger.getAll().forEach((st) => {
+      const el = st.trigger;
+      if (el && (el === faqEl || faqEl.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) st.refresh();
     });
   }
 
