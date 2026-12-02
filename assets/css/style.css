@@ -966,6 +966,87 @@ em { font-style: italic; }
   .hgallery__progress { display: none; }
 }
 
+/* ---------- 404 ---------- */
+/* One quiet screen: "4 [arched window] 4", the line, the way back. No JS. */
+.nf-page { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+.nf-header { grid-template-columns: 1fr auto; }
+.nf-header__back {
+  justify-self: end;
+  font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.16em;
+  min-height: 44px; display: inline-flex; align-items: center;
+  opacity: 0.7; transition: opacity 0.4s;
+}
+.nf-header__back:hover { opacity: 1; }
+
+.nf {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(28px, 5vh, 64px);
+  padding: clamp(96px, 14vh, 150px) var(--pad) clamp(32px, 5vh, 64px);
+  text-align: center;
+}
+.nf__code {
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.06em;
+  font-family: var(--serif);
+  font-size: clamp(8.5rem, min(24vw, 30vh), 22rem);
+  line-height: 0.8; letter-spacing: -0.04em;
+}
+.nf__digit { display: block; padding: 0.04em 0.02em 0.06em; }
+.nf__zero {
+  position: relative; display: block;
+  width: 0.5em; height: 0.72em;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--paper-3);
+  margin: 0 0.04em;
+  transform: translateY(-0.02em); /* sit on the digits' optical centre */
+}
+.nf__zero img { object-position: 50% 58%; transform: scale(1.5); transform-origin: 50% 58%; }
+
+.nf__text { display: flex; flex-direction: column; align-items: center; }
+.nf__title {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(2.2rem, 4.2vw, 4.6rem);
+  line-height: 0.96; letter-spacing: -0.03em;
+  max-width: 16ch;
+  margin: 24px 0 20px;
+}
+.nf__title em { font-style: italic; color: var(--graphite); letter-spacing: -0.035em; }
+.nf__lede { color: var(--graphite); max-width: 38ch; }
+.nf__actions {
+  margin-top: clamp(32px, 3.6vw, 48px);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 32px;
+}
+
+.nf-foot {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 0 var(--pad) clamp(20px, 3vh, 32px);
+  font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.16em;
+  color: var(--muted);
+}
+
+/* entrance: digits rise, the window opens from the bottom, the words follow */
+@keyframes nf-open { from { clip-path: inset(100% 0 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+@keyframes nf-zoom { from { transform: scale(1.8); } to { transform: scale(1.5); } }
+@keyframes nf-fade { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+.nf__digit { animation: nf-fade 1.2s var(--ease) both; }
+.nf__digit:first-child { animation-delay: 0.1s; }
+.nf__digit:last-child { animation-delay: 0.3s; }
+.nf__zero { animation: nf-open 1.6s var(--ease-io) 0.15s both; }
+.nf__zero img { animation: nf-zoom 2.4s var(--ease) 0.15s both; }
+.nf__text > * { animation: nf-fade 1.3s var(--ease) both; }
+.nf__text > :nth-child(1) { animation-delay: 0.55s; }
+.nf__text > :nth-child(2) { animation-delay: 0.65s; }
+.nf__text > :nth-child(3) { animation-delay: 0.75s; }
+.nf__text > :nth-child(4) { animation-delay: 0.85s; }
+
+@media (max-width: 600px) {
+  .nf__code { font-size: 40vw; }
+  .nf-foot { justify-content: center; }
+  .nf-foot span:last-child { display: none; }
+}
+
 /* ---------- Additions ---------- */
 @media (hover: hover) and (pointer: fine) {
   .cursor.is-link { width: 46px; height: 46px; margin: -23px 0 0 -23px; }
