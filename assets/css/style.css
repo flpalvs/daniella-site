@@ -361,11 +361,11 @@ em { font-style: italic; }
   background: #cfd2cf;
 }
 .hero__media { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
-/* Portrait photo in a landscape frame: the img box is 1.6x the hero (a zoom anchored at 38% 50%)
-   so Daniela reads larger, to the right of the headline. Sized, not scaled: GSAP owns transform. */
+/* Portrait photo in a landscape frame: the img box is 1.18x the hero, nudged right so Daniela
+   sits to the right of the headline. Sized, not scaled: GSAP owns transform. */
 .hero__media img {
-  position: absolute; left: -22.8%; top: -30%; width: 160%; height: 160%; max-width: none;
-  object-position: 50% 46.5%; transform-origin: 50% 50%;
+  position: absolute; left: -4%; top: -9%; width: 118%; height: 118%; max-width: none;
+  object-position: 50% 54%; transform-origin: 50% 50%;
 }
 .hero__shade {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
