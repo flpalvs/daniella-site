@@ -418,9 +418,10 @@
       const win = { l: (g.l / 100) * vw, r: vw - (g.r / 100) * vw, t: (g.t / 100) * vh, b: vh - (g.b / 100) * vh };
       const tx = (win.l + win.r) / 2, ty = win.t + (win.b - win.t) * 0.3;
       const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+      // object-fit clips the photo to the img box, so the box edges (not the photo's) are the limit
       return {
-        x: clamp(tx - sx(ox + focus[0] * W), win.r - sx(ox + W), win.l - sx(ox)),
-        y: clamp(ty - sy(oy + focus[1] * H), win.b - sy(oy + H), win.t - sy(oy)),
+        x: clamp(tx - sx(ox + focus[0] * W), win.r - sx(vw), win.l - sx(0)),
+        y: clamp(ty - sy(oy + focus[1] * H), win.b - sy(vh), win.t - sy(0)),
       };
     };
     const archImg = { scale: 1.12, x: () => frame(arch, 1.12).x, y: () => frame(arch, 1.12).y };
