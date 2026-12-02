@@ -1,4 +1,5 @@
 # Source material: not part of the published site
 IMG_*.jpg
+IMG_*.JPEG
 *.pdf
 .claude/
