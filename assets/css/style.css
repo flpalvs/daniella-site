@@ -1,5 +1,5 @@
 /* =========================================================
-   DANIELLA — NUTRICIONISTA
+   DANIELA LLORENTE — NUTRICIONISTA
    Editorial / quiet luxury. Paper, graphite, a touch of saffron.
    ========================================================= */
 
@@ -143,7 +143,8 @@ em { font-style: italic; }
 .loader__name {
   overflow: hidden;
   font-family: var(--serif);
-  font-size: clamp(4rem, 17vw, 18rem);
+  font-size: clamp(2.4rem, 10.5vw, 12rem);
+  white-space: nowrap;
   line-height: 0.95;
   letter-spacing: -0.03em;
 }
@@ -361,7 +362,7 @@ em { font-style: italic; }
 }
 .hero__media { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
 /* Portrait photo in a landscape frame: the img box is 1.6x the hero (a zoom anchored at 38% 50%)
-   so Daniella reads larger, to the right of the headline. Sized, not scaled: GSAP owns transform. */
+   so Daniela reads larger, to the right of the headline. Sized, not scaled: GSAP owns transform. */
 .hero__media img {
   position: absolute; left: -22.8%; top: -30%; width: 160%; height: 160%; max-width: none;
   object-position: 50% 46.5%; transform-origin: 50% 50%;

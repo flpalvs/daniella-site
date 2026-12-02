@@ -1,5 +1,5 @@
 /* =========================================================
-   DANIELLA — interactions
+   DANIELA LLORENTE — interactions
    GSAP + ScrollTrigger + SplitText + Lenis
    ========================================================= */
 (() => {
@@ -116,7 +116,7 @@
 
   /* ---------- Loader ---------- */
   const word = $(".loader__word");
-  word.innerHTML = [...word.textContent].map((c) => `<span class="char">${c}</span>`).join("");
+  word.innerHTML = [...word.textContent].map((c) => `<span class="char">${c === " " ? "&nbsp;" : c}</span>`).join("");
   const chars = $$(".char", word);
   const count = $(".js-count");
 
