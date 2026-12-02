@@ -408,7 +408,7 @@
     // (never so far that an edge of the photo shows inside the window).
     const focus = (aboutImg.dataset.focus || "0.5 0.35").split(" ").map(Number);
     const ratio = aboutImg.getAttribute("width") / aboutImg.getAttribute("height");
-    const objY = 0.3; // matches object-position in CSS
+    const objY = 0.52; // matches object-position in CSS
     const frame = (g, k) => {
       const vw = stage.clientWidth, vh = stage.clientHeight;
       const W = Math.max(vw, vh * ratio), H = W / ratio;
