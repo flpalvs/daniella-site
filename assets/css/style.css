@@ -851,6 +851,7 @@ em { font-style: italic; }
 .footer__logo span { color: var(--saffron); }
 .footer__item { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-body-sm); color: rgba(237,237,235,0.88); transition: color 0.4s; }
 .footer__item:hover { color: var(--saffron); }
+.footer__item:not(.js-maps) { white-space: nowrap; }
 .footer__item i { font-style: normal; display: inline-block; transition: transform 0.6s var(--ease); }
 .footer__item:hover i { transform: translate(3px, -3px); }
 .footer__label { font-size: var(--fs-small); text-transform: uppercase; letter-spacing: 0.16em; color: rgba(237,237,235,0.5); }
